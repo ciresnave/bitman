@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.0] - 2026-12-17
+
+### Breaking
+
+- `!Bits` now inverts every bit.
+- `Bits >> n` (both `usize` and `u32`) now shifts toward the least significant end and fills the front with zeros.
+- `Bits::is_one()` now means only the last bit is set, for any non-empty length.
+- `Bits::one()` sets the last bit of its 192 bits.
+
+### Changed
+
+- `Bits << n` and `Bits >> n` with `n` at or above the length give all zeros of the same length.
+
+### Added
+
+- Tests for the `Bits` operators.
+
 ## [3.2.3]
 
 - CI: the `deny` job runs cargo-deny from the checksummed release binary of CodeRipper's composite action (no Docker Hub pull).
