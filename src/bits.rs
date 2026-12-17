@@ -278,15 +278,9 @@ impl Not for Bits {
 
     #[inline]
     fn not(self) -> Self::Output {
-        let mut new_bits = Self { inner: Vec::new() };
-        for index in 0..self.len() {
-            if self.get(index).unwrap().0 {
-                new_bits.push(Bit(true));
-            } else {
-                new_bits.push(Bit(false));
-            }
+        Self {
+            inner: self.inner.into_iter().map(|bit| !bit).collect(),
         }
-        new_bits
     }
 }
 
@@ -303,10 +297,9 @@ impl Shl<usize> for Bits {
 
     #[inline]
     fn shl(mut self, rhs: usize) -> Self {
-        drop(self.drain(..rhs));
-        for _ in 0..rhs {
-            self.push(Bit(false));
-        }
+        let rhs = rhs.min(self.inner.len());
+        drop(self.inner.drain(..rhs));
+        self.inner.extend(core::iter::repeat_n(Bit(false), rhs));
         self
     }
 }
@@ -315,12 +308,8 @@ impl Shl<u32> for Bits {
     type Output = Self;
 
     #[inline]
-    fn shl(mut self, rhs: u32) -> Self {
-        drop(self.drain(..rhs as usize));
-        for _ in 0..rhs {
-            self.push(Bit(false));
-        }
-        self
+    fn shl(self, rhs: u32) -> Self {
+        self << rhs as usize
     }
 }
 
@@ -329,10 +318,11 @@ impl Shr<usize> for Bits {
 
     #[inline]
     fn shr(mut self, rhs: usize) -> Self::Output {
-        drop(self.inner.drain(..rhs));
-        for _ in 0..rhs {
-            self.inner.push(Bit(false));
-        }
+        let rhs = rhs.min(self.inner.len());
+        let kept = self.inner.len().saturating_sub(rhs);
+        self.inner.truncate(kept);
+        self.inner
+            .splice(0..0, core::iter::repeat_n(Bit(false), rhs));
         self
     }
 }
@@ -341,12 +331,8 @@ impl Shr<u32> for Bits {
     type Output = Self;
 
     #[inline]
-    fn shr(mut self, rhs: u32) -> Self::Output {
-        drop(self.inner.drain(..rhs as usize));
-        for _ in 0..rhs {
-            self.inner.push(Bit(false));
-        }
-        self
+    fn shr(self, rhs: u32) -> Self::Output {
+        self >> rhs as usize
     }
 }
 
@@ -376,8 +362,9 @@ impl Zero for Bits {
 impl One for Bits {
     #[inline]
     fn one() -> Self {
-        let mut output = Self::new(&vec![Bit(false); size_of::<Self>() * 8]);
-        output.set_bit(size_of::<Self>() * 7, Bit(true));
+        let width = size_of::<Self>() * 8;
+        let mut output = Self::new(&vec![Bit(false); width]);
+        output.set_bit(width - 1, Bit(true));
         output
     }
 
@@ -386,13 +373,11 @@ impl One for Bits {
     where
         Self: PartialEq,
     {
-        (self
-            .get(0..self.inner.len() - 1)
-            .unwrap()
-            .iter()
-            .all(|&x| !x.0)
-            || self.inner.len() == 1)
-            && self.get(self.inner.len()).unwrap().0
+        // The value 1: only the least significant (last) bit is set.
+        match self.inner.split_last() {
+            Some((last, rest)) => last.0 && rest.iter().all(|bit| !bit.0),
+            None => false,
+        }
     }
 }
 
