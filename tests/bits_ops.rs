@@ -97,20 +97,20 @@ fn shifts_agree_with_the_integer_shifts() {
     }
 }
 
-/// Pins today's behaviour for operands of different lengths: the plain operators stop at the
-/// shorter one, while the assigning forms only touch the overlap and leave the rest alone.
+/// Operands of different lengths: every operator, plain or assigning, stops at the shorter one,
+/// so `a op= b` equals `a = a op b`.
 #[test]
-fn unequal_lengths_current_behaviour() {
+fn unequal_lengths() {
     assert_eq!(text(&(bits("1111") & bits("10"))), "10");
     assert_eq!(text(&(bits("1111") | bits("00"))), "11");
     assert_eq!(text(&(bits("1111") ^ bits("11"))), "00");
     let mut a = bits("1111");
     a &= bits("10");
-    assert_eq!(text(&a), "1011");
+    assert_eq!(text(&a), "10");
     let mut o = bits("0000");
     o |= bits("11");
-    assert_eq!(text(&o), "1100");
+    assert_eq!(text(&o), "11");
     let mut x = bits("1111");
     x ^= bits("11");
-    assert_eq!(text(&x), "0011");
+    assert_eq!(text(&x), "00");
 }
