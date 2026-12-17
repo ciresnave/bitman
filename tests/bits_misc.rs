@@ -31,7 +31,10 @@ fn indexing_reads_and_writes_single_bits_and_ranges() {
 #[test]
 fn the_three_iterators_walk_in_index_order() {
     let mut b = bits("1001");
-    let by_ref: String = (&b).into_iter().map(|x| if x.0 { '1' } else { '0' }).collect();
+    let by_ref: String = (&b)
+        .into_iter()
+        .map(|x| if x.0 { '1' } else { '0' })
+        .collect();
     assert_eq!(by_ref, "1001");
     for bit in &mut b {
         *bit = !*bit;
@@ -45,7 +48,11 @@ fn the_three_iterators_walk_in_index_order() {
 fn mul_agrees_with_integer_multiplication() {
     for (a, b) in [(0u8, 5u8), (3, 7), (15, 15), (200, 1)] {
         let product = Bits::from(a) * Bits::from(b);
-        assert_eq!(u128::from(&product), u128::from(a) * u128::from(b), "{a} * {b}");
+        assert_eq!(
+            u128::from(&product),
+            u128::from(a) * u128::from(b),
+            "{a} * {b}"
+        );
     }
 }
 
