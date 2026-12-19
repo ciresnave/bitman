@@ -29,6 +29,18 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
+  # Other operating systems run the tests only; `check` above keeps its name for branch protection.
+  test-os:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: test
+        run: cargo test --locked
+
   msrv:
     runs-on: ubuntu-latest
     steps:

@@ -1,14 +1,11 @@
+use core::ops::{
+    Add, BitAnd, BitAndAssign, BitOr, BitOrAssign, BitXor, BitXorAssign, Index, IndexMut, Mul, Not,
+    Shl, Shr,
+};
 use core::{
     fmt::{self, Debug, Display},
     ops::{Deref, DerefMut},
     slice::SliceIndex,
-};
-use core::{
-    mem::size_of,
-    ops::{
-        Add, BitAnd, BitAndAssign, BitOr, BitOrAssign, BitXor, BitXorAssign, Index, IndexMut, Mul,
-        Not, Shl, Shr,
-    },
 };
 extern crate alloc;
 use alloc::borrow::ToOwned;
@@ -342,7 +339,7 @@ impl CheckedShl for Bits {
 impl Zero for Bits {
     #[inline]
     fn zero() -> Self {
-        Self::new(&vec![Bit(false); size_of::<Self>() * 8])
+        Self::new(&[Bit(false)])
     }
 
     #[inline]
@@ -354,10 +351,7 @@ impl Zero for Bits {
 impl One for Bits {
     #[inline]
     fn one() -> Self {
-        let width = size_of::<Self>() * 8;
-        let mut output = Self::new(&vec![Bit(false); width]);
-        output.set_bit(width - 1, Bit(true));
-        output
+        Self::new(&[Bit(true)])
     }
 
     #[inline]

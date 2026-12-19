@@ -23,7 +23,7 @@
     num-traits = "0.2"
 
 [dev-dependencies]
-criterion = "0.7.0"
+criterion = "0.8.2"
     proptest = "1"
 
 [[bench]]

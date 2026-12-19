@@ -79,7 +79,8 @@ fn a_bit_has_no_bit_one() {
 fn bits_one_is_the_value_one() {
     let one = Bits::one();
     assert!(one.is_one());
-    assert_eq!(one.len(), Bits::zero().len());
+    assert_eq!(one.len(), 1);
+    assert_eq!(Bits::zero().len(), 1);
     assert_eq!(one.iter().filter(|b| b.0).count(), 1);
     assert!(
         one[one.len() - 1].0,

@@ -57,6 +57,14 @@ fn mul_agrees_with_integer_multiplication() {
 }
 
 #[test]
+fn zero_and_one_are_one_bit_wide_and_keep_the_other_operand_width() {
+    assert_eq!(text(&Bits::zero()), "0");
+    assert_eq!(text(&Bits::one()), "1");
+    assert_eq!(text(&(bits("0101") + Bits::zero())), "0101");
+    assert_eq!(text(&(bits("0101") + Bits::one())), "0110");
+}
+
+#[test]
 fn one_is_only_the_last_bit_set() {
     assert!(Bits::one().is_one());
     assert!(bits("0001").is_one());
