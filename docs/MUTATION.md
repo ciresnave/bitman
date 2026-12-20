@@ -42,5 +42,8 @@ and `c & (l | r)` differs from `c & (l ^ r)` only at l = r = 1, where `l & r` is
 For `pack_bytes`, the fold starts at 0 and each position sets a distinct bit, so `byte | x` equals `byte ^ x`.
 For `Bit::zero`, `Bit` derives `Default` as `Bit(false)`.
 
-Rerun of the three killed functions (`-F` filter, one run, same jobs and target directory): see the
-section below once it finishes.
+## Rerun, 2026-12-20, commit 7339c29: the three killed functions
+
+`-F "checked_shl|BitMan for Bits>::bits|Display for Bit>::fmt"`, jobs 1, target directory `C:/cb/bitman-mut`,
+output `C:/cb/bitman-mut-out2`. The ten tests in `tests/bits_misc.rs` pass first. Result: 11 mutants,
+10 caught, 0 missed, 0 timeouts, 1 unviable, 2 minutes.
