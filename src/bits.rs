@@ -119,7 +119,8 @@ impl Bits {
     }
 
     #[inline]
-    pub fn from_be_bytes_of_le_bits(slice_of_bytes: &mut [u8]) -> Self {
+    #[must_use]
+    pub fn from_be_bytes_of_le_bits(slice_of_bytes: &[u8]) -> Self {
         Self::unpack_bytes(slice_of_bytes, true)
     }
 }

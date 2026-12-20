@@ -73,7 +73,7 @@ fn from_bytes_variants_match_the_documented_layout() {
     assert_eq!(Bits::from_be_bytes(&[1, 2]), bits_from("0000000100000010"));
     assert_eq!(Bits::from_le_bytes(&[2, 1]), bits_from("0000000100000010"));
     assert_eq!(
-        Bits::from_be_bytes_of_le_bits(&mut [1, 2]),
+        Bits::from_be_bytes_of_le_bits(&[1, 2]),
         bits_from("1000000001000000")
     );
     assert_eq!(
@@ -128,7 +128,7 @@ proptest! {
     #[test]
     fn be_bytes_of_le_bits_round_trip(bytes in proptest::collection::vec(any::<u8>(), 0..16)) {
         let mut input = bytes.clone();
-        prop_assert_eq!(Bits::from_be_bytes_of_le_bits(&mut input).to_be_bytes_of_le_bits(), bytes);
+        prop_assert_eq!(Bits::from_be_bytes_of_le_bits(&input).to_be_bytes_of_le_bits(), bytes);
     }
     #[test]
     fn le_bytes_of_le_bits_round_trip(bytes in proptest::collection::vec(any::<u8>(), 0..16)) {

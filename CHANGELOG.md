@@ -2,11 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
-## [5.0.0] - 2026-12-20 (allocated by pm-assist; Breaking)
+## [Unreleased]
 
 ### Breaking
 
 - `Bits::zero()` is now the single bit `0` and `Bits::one()` is the single bit `1`; adding either to a `Bits` keeps that `Bits`' width.
+
+### Changed
+
+- `Bits::from_be_bytes_of_le_bits` takes `&[u8]`, like the other `from_` constructors, and is `#[must_use]`.
+- README: install line, operators, byte-layout method names, `Field` types.
+- Tests on Windows and macOS in CI; benchmarks use criterion 0.8.2.
+
+## [5.0.0] - 2026-12-20 (allocated by pm-assist; Breaking)
+
+### Breaking
+
 - `&=`, `|=` and `^=` on `Bits` now give the same result as `a = a & b`, `a = a | b` and `a = a ^ b`: the result has the length of the shorter operand.
 
 ## [4.0.0] - 2026-12-17

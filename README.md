@@ -66,7 +66,7 @@ assert_eq!(ones, 1);
 Convert to and from bytes in four layouts: byte order (`be`/`le`) times bit
 order within each byte. The methods are `to_be_bytes`, `to_le_bytes`,
 `to_be_bytes_of_le_bits` and `to_le_bytes_of_le_bits`, with matching
-`from_..` constructors; the `_of_le_bits` ones put the first bit in the
+`from_..` constructors that take `&[u8]`; the `_of_le_bits` ones put the first bit in the
 least significant position of its byte:
 
 ```rust
@@ -82,7 +82,9 @@ assert_eq!(Bits::from_be_bytes(&[1, 2]), bits);
 different lengths the result has the length of the shorter one. `!` inverts every
 bit. `<<` and `>>` shift by a count (`<<` moves bits toward index 0, `>>` away from
 it, filling with zeros; a count at or above the length gives all zeros).
-`Bits::zero()` and `Bits::one()` are the single bits `0` and `1`.
+With the `num_traits::{Zero, One}` traits in scope (add the `num-traits` crate),
+`Bits::zero()` and `Bits::one()` are the single bits `0` and `1`. Write a shift
+count with its type, for example `bits << 2usize`.
 
 ```rust
 use bitman::Bits;
