@@ -11,4 +11,7 @@ A fresh agent, with no access to this repository, follows only the published REA
 7. `Field` read and write across a byte boundary; a field that does not fit panics.
 8. Report: what compiled, what the README promises that is false or unnamed, links that do not resolve on crates.io and docs.rs.
 
-Last run: 4.0.0 on 2026-12-17, every snippet passed; the gaps it found are fixed in the README of the next version.
+Last runs (results, on the published text):
+
+- 4.0.0, 2026-12-17: every README snippet compiled and passed.
+- 5.0.0, 2026-12-20: all 7 snippets passed; the four byte-layout method names exist; `BitMan` worked on `u16`, `i16`, `[u8; N]`, `&mut [u8]` and `Vec<u8>`; out-of-range `set_bit` and `bit` panic; a `Field` that does not fit panics on read and write; `&`, `|`, `^`, `&=`, `|=`, `^=` give the shorter length.
