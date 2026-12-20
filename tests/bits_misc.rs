@@ -81,3 +81,25 @@ fn shifting_a_borrowed_bits_leaves_the_original_alone() {
     assert_eq!(text(&shifted), "0110");
     assert_eq!(text(&b), "0011");
 }
+
+#[test]
+fn checked_shl_by_exactly_the_length_gives_all_zeros() {
+    use num_traits::CheckedShl;
+    let shifted = bits("1011")
+        .checked_shl(4)
+        .expect("a shift by the length is allowed");
+    assert_eq!(text(&shifted), "0000");
+}
+
+#[test]
+fn bits_of_a_bits_is_a_copy() {
+    use bitman::BitMan;
+    let b = bits("1011");
+    assert_eq!(text(&b.bits()), "1011");
+}
+
+#[test]
+fn a_single_bit_displays_its_value() {
+    assert_eq!(format!("{}", Bit(true)), "Bit(true)");
+    assert_eq!(format!("{}", Bit(false)), "Bit(false)");
+}

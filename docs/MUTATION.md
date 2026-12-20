@@ -1,0 +1,40 @@
+# Mutation testing
+
+`cargo mutants` changes the code one small way at a time and runs the tests; a change the tests do
+not notice (a *survivor*) names a behaviour nothing checks. Each survivor is killed by a test or
+listed below with why it cannot or need not be.
+
+## Run it
+
+```
+CARGO_TARGET_DIR=C:/cb/bitman-mut python C:/Projects/tools/build-slot.py --big -- \
+    cargo mutants --timeout-multiplier 3 --minimum-test-timeout 60 -j1 --output <dir>
+```
+
+Needs `cargo install cargo-mutants` (27.1.0 was used). Survivors are in `<dir>/mutants.out/missed.txt`.
+
+## Run 1, 2026-12-19, commit 82e5cb7: 204 mutants, 185 caught, 7 missed, 4 timeouts, 8 unviable
+
+Jobs 1 (`-j1`), own target directory `C:/cb/bitman-mut`, nothing else building in that directory.
+31 minutes.
+
+Killed by a new test (`tests/bits_misc.rs`):
+
+| Survivor | Test |
+|---|---|
+| `src/bit.rs:34` `Display for Bit::fmt` returning `Ok(Default::default())` | `a_single_bit_displays_its_value` |
+| `src/bits.rs:331` `checked_shl`, `>` to `>=` | `checked_shl_by_exactly_the_length_gives_all_zeros` |
+| `src/bits.rs:398` `BitMan for Bits::bits` returning `Default::default()` | `bits_of_a_bits_is_a_copy` |
+
+Justified, not killed (equivalent mutants):
+
+| Survivor | Why |
+|---|---|
+| `src/bit.rs:208` `Bit::zero` to `Default::default()` | `Bit::default()` is `Bit(false)`, the same value. |
+| `src/bits.rs:80` `pack_bytes`, `\|` to `^` | Each bit goes to its own position, so the operands share no set bit and `\|` equals `^`. |
+| `src/bits.rs:482:36` `Add`, `\|` to `^` in the carry | `(left & right)` and `(carry & (left ^ right))` are never both true, so `\|` equals `^`. |
+| `src/bits.rs:482:53` `Add`, `^` to `\|` in the carry | The two differ only when `left`, `right` and `carry` are all true, where `left & right` already makes the carry true. |
+| 4 timeouts: `+=` to `*=` on the loop counter in `Display for Bits::fmt` (`:150`), `BitAnd` (`:166`), `BitOr` (`:195`), `BitXor` (`:224`) | The counter stays 0, so the loop never ends and the tests hang, which is how the run counts them. |
+
+Rerun of the three killed functions (`-F` filter, one run, same jobs and target directory): see the
+section below once it finishes.
