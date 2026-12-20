@@ -36,5 +36,11 @@ Justified, not killed (equivalent mutants):
 | `src/bits.rs:482:53` `Add`, `^` to `\|` in the carry | The two differ only when `left`, `right` and `carry` are all true, where `left & right` already makes the carry true. |
 | 4 timeouts: `+=` to `*=` on the loop counter in `Display for Bits::fmt` (`:150`), `BitAnd` (`:166`), `BitOr` (`:195`), `BitXor` (`:224`) | The counter stays 0, so the loop never ends and the tests hang, which is how the run counts them. |
 
+Proofs for the `Add` carry rows (left = l, right = r, carry = c; the carry is `(l & r) | (c & (l ^ r))`):
+`l & r` true means `l ^ r` false, so the two sides of the `|` are never both true and `|` equals `^`;
+and `c & (l | r)` differs from `c & (l ^ r)` only at l = r = 1, where `l & r` is already true.
+For `pack_bytes`, the fold starts at 0 and each position sets a distinct bit, so `byte | x` equals `byte ^ x`.
+For `Bit::zero`, `Bit` derives `Default` as `Bit(false)`.
+
 Rerun of the three killed functions (`-F` filter, one run, same jobs and target directory): see the
 section below once it finishes.
