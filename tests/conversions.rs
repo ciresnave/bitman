@@ -127,7 +127,7 @@ proptest! {
     }
     #[test]
     fn be_bytes_of_le_bits_round_trip(bytes in proptest::collection::vec(any::<u8>(), 0..16)) {
-        let mut input = bytes.clone();
+        let input = bytes.clone();
         prop_assert_eq!(Bits::from_be_bytes_of_le_bits(&input).to_be_bytes_of_le_bits(), bytes);
     }
     #[test]
