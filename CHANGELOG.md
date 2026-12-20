@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [5.0.0] - 2026-12-20 (allocated by pm-assist; Breaking)
+
+### Breaking
+
+- `&=`, `|=` and `^=` on `Bits` now give the same result as `a = a & b`, `a = a | b` and `a = a ^ b`: the result has the length of the shorter operand.
+
 ## [4.0.0] - 2026-12-17
 
 ### Breaking

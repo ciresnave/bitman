@@ -178,15 +178,9 @@ impl BitAnd for Bits {
 impl BitAndAssign for Bits {
     #[inline]
     fn bitand_assign(&mut self, rhs: Self) {
-        let mut index_counter = 0usize;
-        let old_self = self.clone();
-        while let Some(bit_from_self) = old_self.get(index_counter) {
-            if let Some(bit_from_rhs) = rhs.get(index_counter) {
-                self.set_bit(index_counter, *bit_from_self & *bit_from_rhs);
-                index_counter += 1;
-            } else {
-                break;
-            }
+        self.inner.truncate(rhs.len());
+        for (bit, rhs_bit) in self.inner.iter_mut().zip(rhs.iter()) {
+            *bit &= *rhs_bit;
         }
     }
 }
@@ -213,10 +207,9 @@ impl BitOr for Bits {
 impl BitOrAssign for Bits {
     #[inline]
     fn bitor_assign(&mut self, rhs: Self) {
-        for (index, bit) in self.inner.iter_mut().enumerate() {
-            if let Some(rhs_bit) = rhs.get(index) {
-                *bit |= *rhs_bit;
-            }
+        self.inner.truncate(rhs.len());
+        for (bit, rhs_bit) in self.inner.iter_mut().zip(rhs.iter()) {
+            *bit |= *rhs_bit;
         }
     }
 }
@@ -243,10 +236,9 @@ impl BitXor for Bits {
 impl BitXorAssign for Bits {
     #[inline]
     fn bitxor_assign(&mut self, rhs: Self) {
-        for index in 0..self.len() {
-            if let Some(rhs_bit) = rhs.get(index) {
-                self[index] ^= *rhs_bit;
-            }
+        self.inner.truncate(rhs.len());
+        for (bit, rhs_bit) in self.inner.iter_mut().zip(rhs.iter()) {
+            *bit ^= *rhs_bit;
         }
     }
 }
