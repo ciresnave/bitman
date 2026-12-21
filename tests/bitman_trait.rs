@@ -121,3 +121,28 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn fixed_widths_are_reported_for_primitives_only() {
+    assert_eq!(<u8 as BitMan>::fixed_bit_width(), Some(8));
+    assert_eq!(<i64 as BitMan>::fixed_bit_width(), Some(64));
+    assert_eq!(<Bit as BitMan>::fixed_bit_width(), Some(1));
+    assert_eq!(<Bits as BitMan>::fixed_bit_width(), None);
+    assert_eq!(<Vec<u8> as BitMan>::fixed_bit_width(), None);
+}
+
+proptest! {
+    /// A sequence of primitives (found by arithmetic) agrees with the same sequence held as `Bits`
+    /// elements (found by walking).
+    #[test]
+    fn arithmetic_lookup_agrees_with_walking(bytes in proptest::collection::vec(any::<u8>(), 1..16), pick: usize, b: bool) {
+        let mut fast: Vec<u8> = bytes.clone();
+        let mut walked: Vec<Bits> = bytes.iter().map(|byte| Bits::from(*byte)).collect();
+        prop_assert_eq!(fast.bit_len(), walked.bit_len());
+        let index = pick % fast.bit_len();
+        prop_assert_eq!(fast.bit(index), walked.bit(index));
+        fast.set_bit(index, Bit(b));
+        walked.set_bit(index, Bit(b));
+        prop_assert_eq!(fast.bits(), walked.bits());
+    }
+}

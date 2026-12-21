@@ -30,6 +30,17 @@ pub trait BitMan {
     /// Number of bits in this value.
     fn bit_len(&self) -> usize;
 
+    /// The width in bits that every value of this type has, when there is one.
+    /// Sequences of such values find a bit by arithmetic instead of walking
+    /// their elements. The default is `None`.
+    #[must_use]
+    fn fixed_bit_width() -> Option<usize>
+    where
+        Self: Sized,
+    {
+        None
+    }
+
     /// The bit at `index`.
     fn bit(&self, index: usize) -> Bit;
 
@@ -59,6 +70,11 @@ macro_rules! impl_bitman_for_integers {
             }
 
             #[inline]
+            fn fixed_bit_width() -> Option<usize> {
+                Some(<$integer>::BITS as usize)
+            }
+
+            #[inline]
             fn bit(&self, index: usize) -> Bit {
                 assert!(index < self.bit_len(), "bit index {index} out of range for {} bits", self.bit_len());
                 Bit((*self >> (self.bit_len() - 1 - index)) & 1 == 1)
@@ -84,6 +100,10 @@ impl_bitman_for_integers!(
 
 /// Finds the element holding bit `index` of a sequence and the bit's index inside it.
 fn locate<T: BitMan>(elements: &[T], mut index: usize) -> (usize, usize) {
+    if let Some(width) = T::fixed_bit_width() {
+        assert!(index / width < elements.len(), "bit index out of range");
+        return (index / width, index % width);
+    }
     for (position, element) in elements.iter().enumerate() {
         let width = element.bit_len();
         if index < width {
@@ -96,7 +116,10 @@ fn locate<T: BitMan>(elements: &[T], mut index: usize) -> (usize, usize) {
 
 impl<T: BitMan> BitMan for [T] {
     fn bit_len(&self) -> usize {
-        self.iter().map(BitMan::bit_len).sum()
+        match T::fixed_bit_width() {
+            Some(width) => self.len() * width,
+            None => self.iter().map(BitMan::bit_len).sum(),
+        }
     }
 
     fn bit(&self, index: usize) -> Bit {
