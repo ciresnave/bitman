@@ -1,8 +1,9 @@
 # bitman HANDOFF (current state only)
 
-main 445471b (4.0.0). PR #20 (branch bitman/op-assign-truncate, worktree C:\Projects\bitman-wt-opassign, Breaking: assign ops truncate; bits_misc tests; this HANDOFF) is at the gate (pm-assist). pm-assist allocates numbers, publishes, tags. No publish by this lane.
-Queue (pm-ants [TASK] 2026-12-17, in order, do NOT soft-stop): 1 criterion 0.7.0 -> latest (0.8.2; read API diff, run benches once in a slot); 2 decide width of Bits::zero()/one() (192 today; options 128 or 1): STATUS to pm-ants in plain words, no code until ruled; 3 README operator semantics; 4 fresh-eyes trial of 4.0.0 (subagent started 2026-12-17, result pending) + cargo-mutants + MUTATION-RECORD; 5 docs.rs metadata; 6 benchmark-driven perf rows last; 7 deps latest + coderipper pin (main 28e8dec6 or v0.52.4 2cd65692 or newer): check both.
-One grouped PR per PR window; new branch after #20 merges (delete branch + worktree then).
-CHANGELOG/commit/PR wording: plain behaviour changes only, no statement of earlier behaviour (pm ruling 2026-12-17).
+main 4c373ee (5.0.0 allocated, #20 merged 2026-12-20). pm-assist allocates numbers, publishes, tags. No publish by this lane.
+Branch bitman/deps-ci-width-r2 (worktree C:\Projects\bitman-wt-next, rebased onto main, one grouped PR, Breaking): Bits::zero()/one() 1 bit wide, criterion 0.8.2, test-os job (windows, macos), README gaps, tests/bits_misc.rs, docs/MUTATION.md (run 1 + rerun), docs/README-TRIAL.md. PR opens at 2026-12-21T00:05Z (pm-assist ruling): then [READY] to pm-assist cc pm-ants, keep the Breaking class in the PR text, wait for merge, delete branch + worktree.
+WAIT: PR window for bitman/deps-ci-width-r2 | check: gh pr list --repo ciresnave/bitman --head bitman/deps-ci-width-r2 --state all | wake: 2026-12-21T00:05:00Z
+Later rows: Field direct shift/mask and O(1) array lookup (benchmark first; 12-19 bench numbers in the STATUS), deps check at each task, README trial on the next published version (docs/README-TRIAL.md).
+Wording: plain behaviour changes only, no statement of earlier behaviour (pm ruling 2026-12-17). Public text carries no pointers to private records and no IP status (pm-assist hold 2026-12-20).
 Reporting: [STATUS]/[FINDING]/[ASK] to pm-ants, [READY] to pm-assist cc pm-ants. Sign "- lane: bitman". Every STATUS says "no reply wait".
-Notes: src/bits.rs, src/lib.rs, tests, ROADMAP.md, CHANGELOG.md, verify.yml are CRLF; re-check after cargo fmt; `git add` explicit paths. CARGO_BUILD_JOBS=2, build-slot.py (slot wait can be 25 min; run in background). Primary has untracked `supertool` (not ours). Never force-push.
+Notes: src/bits.rs, tests, ROADMAP.md, CHANGELOG.md, README.md, verify.yml are CRLF; re-check after cargo fmt; `git add` explicit paths. CARGO_BUILD_JOBS=2, build-slot.py (slot wait up to 2 h; run in background). Never force-push (new branch name).

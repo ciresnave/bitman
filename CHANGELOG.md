@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.0.0] - 2026-12-21 (allocated by pm-assist; Breaking)
+
+### Breaking
+
+- `Bits::zero()` is now the single bit `0` and `Bits::one()` is the single bit `1`; adding either to a `Bits` keeps that `Bits`' width.
+
+### Changed
+
+- `Bits::from_be_bytes_of_le_bits` takes `&[u8]`, like the other `from_` constructors, and is `#[must_use]`.
+- README: install line, operators, byte-layout method names, `Field` types.
+- Tests on Windows and macOS in CI; benchmarks use criterion 0.8.2.
+
 ## [5.0.0] - 2026-12-20 (allocated by pm-assist; Breaking)
 
 ### Breaking

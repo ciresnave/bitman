@@ -1,8 +1,5 @@
 # **<p align="center">*bitman*</p>** 
 
-<p align="center"><img src="generic-superhero.svg" width="20%"></p>
-
-
 *<p align="center">rips your variables to bits</p>*
 
 > **Note:** bitman builds on stable Rust since 2.0.3 (MSRV 1.85). Versions 2.0.0 to 2.0.2 required nightly Rust (`#![feature(specialization)]`) and did not build on stable.
@@ -16,6 +13,8 @@
 Our vision for *bitman* is a set of simple, intuitive tools to allow efficient interactions with the underlying bits and subfields of types that normally do not provide that access.
 
 ## Usage
+
+Add it with `cargo add bitman`.
 
 *bitman* has two types: `Bit` (a wrapper around `bool`) and `Bits` (an ordered
 list of `Bit`). **Bit 0 is the most significant bit.**
@@ -65,8 +64,10 @@ assert_eq!(ones, 1);
 ```
 
 Convert to and from bytes in four layouts: byte order (`be`/`le`) times bit
-order within each byte (the `_of_le_bits` variants put the first bit in the
-least significant position):
+order within each byte. The methods are `to_be_bytes`, `to_le_bytes`,
+`to_be_bytes_of_le_bits` and `to_le_bytes_of_le_bits`, with matching
+`from_..` constructors that take `&[u8]`; the `_of_le_bits` ones put the first bit in the
+least significant position of its byte:
 
 ```rust
 use bitman::Bits;
@@ -75,6 +76,25 @@ let bits = Bits::from(0x0102u16);
 assert_eq!(bits.to_be_bytes(), vec![1, 2]);
 assert_eq!(bits.to_le_bytes(), vec![2, 1]);
 assert_eq!(Bits::from_be_bytes(&[1, 2]), bits);
+```
+
+`&`, `|` and `^` work bit by bit, and so do `&=`, `|=` and `^=`; with operands of
+different lengths the result has the length of the shorter one. `!` inverts every
+bit. `<<` and `>>` shift by a count (`<<` moves bits toward index 0, `>>` away from
+it, filling with zeros; a count at or above the length gives all zeros).
+With the `num_traits::{Zero, One}` traits in scope (add the `num-traits` crate),
+`Bits::zero()` and `Bits::one()` are the single bits `0` and `1`. Write a shift
+count with its type, for example `bits << 2usize`.
+
+```rust
+use bitman::Bits;
+
+let a = Bits::from(0b1100u8);
+let b = Bits::from(0b1010u8);
+assert_eq!(u8::from(&(a.clone() & b.clone())), 0b1000);
+assert_eq!(u8::from(&(a.clone() ^ b)), 0b0110);
+assert_eq!(u8::from(&!a.clone()), 0b1111_0011);
+assert_eq!(u8::from(&(a << 2usize)), 0b0011_0000);
 ```
 
 Adding two `Bits` is binary addition at the wider width (a carry out of the top
@@ -118,20 +138,13 @@ assert_eq!(header, [0x41, 0x23]);
 assert_eq!(length.read::<u16, _>(&header), 0x123);
 ```
 
-Reading right-aligns the bits; writing stores the low bits of the value and
+A field reads into any of `u8`, `u16`, `u32`, `u64`, `u128`, `usize` (name the
+type with `read::<u16, _>`) and writes any of them. Reading right-aligns the bits; writing stores the low bits of the value and
 leaves every other bit alone. A field that does not fit panics.
 
 Requirements: stable Rust 1.85 or newer (2.0.0 to 2.0.2 required nightly), and
 use 3.0.2 or newer (earlier versions return wrong conversion results).
 
-## Developer Information
-
-Automated Tooling
------------------
-
-We automatically run git cliff on every commit using a git hook to generate a CHANGELOG.md file. This ensures the changelog stays up-to-date as we develop.
-We have added a git hook to kick off git cliff on every commit.  See .git/hooks/post-commit for the hook code.
-
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md).
+See [ROADMAP.md](https://github.com/ciresnave/bitman/blob/main/ROADMAP.md).

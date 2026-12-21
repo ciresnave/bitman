@@ -57,6 +57,14 @@ fn mul_agrees_with_integer_multiplication() {
 }
 
 #[test]
+fn zero_and_one_are_one_bit_wide_and_keep_the_other_operand_width() {
+    assert_eq!(text(&Bits::zero()), "0");
+    assert_eq!(text(&Bits::one()), "1");
+    assert_eq!(text(&(bits("0101") + Bits::zero())), "0101");
+    assert_eq!(text(&(bits("0101") + Bits::one())), "0110");
+}
+
+#[test]
 fn one_is_only_the_last_bit_set() {
     assert!(Bits::one().is_one());
     assert!(bits("0001").is_one());
@@ -72,4 +80,26 @@ fn shifting_a_borrowed_bits_leaves_the_original_alone() {
     let shifted = &b << 1u32;
     assert_eq!(text(&shifted), "0110");
     assert_eq!(text(&b), "0011");
+}
+
+#[test]
+fn checked_shl_by_exactly_the_length_gives_all_zeros() {
+    use num_traits::CheckedShl;
+    let shifted = bits("1011")
+        .checked_shl(4)
+        .expect("a shift by the length is allowed");
+    assert_eq!(text(&shifted), "0000");
+}
+
+#[test]
+fn bits_of_a_bits_is_a_copy() {
+    use bitman::BitMan;
+    let b = bits("1011");
+    assert_eq!(text(&b.bits()), "1011");
+}
+
+#[test]
+fn a_single_bit_displays_its_value() {
+    assert_eq!(format!("{}", Bit(true)), "Bit(true)");
+    assert_eq!(format!("{}", Bit(false)), "Bit(false)");
 }
