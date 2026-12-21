@@ -72,7 +72,7 @@ impl Field {
         let bits: Vec<Bit> = (self.offset..self.offset + self.len)
             .map(|index| target.bit(index))
             .collect();
-        T::from(&Bits::new(&bits))
+        T::from(&Bits::from(bits))
     }
 
     /// Writes the low `len` bits of `value` into the field. Panics if the field
@@ -84,9 +84,15 @@ impl Field {
     {
         self.check(target);
         let value_bits = Bits::from(value);
-        let mut field_bits: Vec<Bit> = vec![Bit(false); self.len.saturating_sub(value_bits.len())];
+        let padding = self.len.saturating_sub(value_bits.len());
         let skip = value_bits.len().saturating_sub(self.len);
-        field_bits.extend(value_bits.iter().skip(skip).copied());
-        target.set_bits(self.offset, &Bits::new(&field_bits));
+        for position in 0..self.len {
+            let bit = if position < padding {
+                Bit(false)
+            } else {
+                value_bits[skip + position - padding]
+            };
+            target.set_bit(self.offset + position, bit);
+        }
     }
 }

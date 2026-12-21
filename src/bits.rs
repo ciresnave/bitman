@@ -26,6 +26,14 @@ pub struct Bits {
     inner: Vec<Bit>,
 }
 
+impl From<Vec<Bit>> for Bits {
+    /// The bits as given, first bit first, without copying them.
+    #[inline]
+    fn from(inner: Vec<Bit>) -> Self {
+        Self { inner }
+    }
+}
+
 impl Bits {
     #[inline]
     #[must_use]

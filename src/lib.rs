@@ -39,7 +39,7 @@ pub trait BitMan {
     /// All the bits, in order.
     fn bits(&self) -> Bits {
         let all: Vec<Bit> = (0..self.bit_len()).map(|index| self.bit(index)).collect();
-        Bits::new(&all)
+        Bits::from(all)
     }
 
     /// Writes `bits` starting at bit `index`.
