@@ -220,6 +220,11 @@ impl BitMan for Bit {
     }
 
     #[inline]
+    fn fixed_bit_width() -> Option<usize> {
+        Some(1)
+    }
+
+    #[inline]
     fn bit(&self, index: usize) -> Bit {
         assert_eq!(index, 0, "bit index {index} out of range for 1 bit");
         *self

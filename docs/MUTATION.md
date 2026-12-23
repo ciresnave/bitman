@@ -47,3 +47,10 @@ For `Bit::zero`, `Bit` derives `Default` as `Bit(false)`.
 `-F "checked_shl|BitMan for Bits>::bits|Display for Bit>::fmt"`, jobs 1, target directory `C:/cb/bitman-mut`,
 output `C:/cb/bitman-mut-out2`. The ten tests in `tests/bits_misc.rs` pass first. Result: 11 mutants,
 10 caught, 0 missed, 0 timeouts, 1 unviable, 2 minutes.
+
+## Run 2, 2026-12-21, commit b5027b9: the fixed-width lookup and `Field`
+
+Filter `-F 'locate|fixed_bit_width|BitMan for \[T\]::bit_len|Field::read|Field::write'`, listed first (30 mutants, so the filter selects code), jobs 1 (`-j1`), target directory `C:/cb/bitman-mut`, output `C:/cb/bitman-mut-out3`, large-test slot. Result: 30 mutants, 29 caught, 0 missed, 0 timeouts, 1 unviable, 8 minutes.
+
+The arithmetic lookup in `locate` (`index / width`, `index % width`, the bounds assert) and the fixed-width `bit_len` are covered by the property test `arithmetic_lookup_agrees_with_walking` in `tests/bitman_trait.rs`; the mutants that change those operators are among the 29 caught.
+

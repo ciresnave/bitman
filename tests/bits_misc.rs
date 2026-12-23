@@ -103,3 +103,9 @@ fn a_single_bit_displays_its_value() {
     assert_eq!(format!("{}", Bit(true)), "Bit(true)");
     assert_eq!(format!("{}", Bit(false)), "Bit(false)");
 }
+
+#[test]
+fn bits_from_a_vec_of_bits_keeps_the_order() {
+    let b = Bits::from(vec![Bit(true), Bit(false), Bit(true)]);
+    assert_eq!(text(&b), "101");
+}

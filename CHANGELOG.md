@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.1.0] - 2026-12-23 (allocated by pm-assist; additive, not breaking)
+
+### Added
+
+- `BitMan::fixed_bit_width()` (default `None`): integers and `Bit` report their width, so a slice, array or `Vec` of them finds a bit by arithmetic instead of walking its elements.
+- `From<Vec<Bit>> for Bits`.
+
+### Changed
+
+- `Field::read` and `Field::write` no longer build intermediate copies of the bits.
+
 ## [6.0.0] - 2026-12-21 (allocated by pm-assist; Breaking)
 
 ### Breaking

@@ -1,6 +1,6 @@
 //! Typed fields: read and write a range of bits of any `BitMan` value as an integer.
 //! Offsets count from the most significant bit (bit 0).
-use bitman::{Bit, BitMan, Field};
+use bitman::{Bit, BitMan, Bits, Field};
 use proptest::prelude::*;
 
 #[test]
@@ -96,5 +96,47 @@ proptest! {
         prop_assume!(start + len <= 64);
         let expected = ((seed << start) >> (64 - len)) as u32;
         prop_assert_eq!(Field::new(start, len).read::<u32, _>(&seed), expected);
+    }
+}
+
+/// The way a field was read before it avoided intermediate copies: kept here as the reference.
+fn reference_read<T: for<'a> From<&'a Bits>, B: BitMan + ?Sized>(
+    offset: usize,
+    len: usize,
+    target: &B,
+) -> T {
+    let bits: Vec<Bit> = (offset..offset + len).map(|i| target.bit(i)).collect();
+    T::from(&Bits::new(&bits))
+}
+
+/// The matching reference write.
+fn reference_write<T, B: BitMan + ?Sized>(offset: usize, len: usize, target: &mut B, value: T)
+where
+    Bits: From<T>,
+{
+    let value_bits = Bits::from(value);
+    let mut field_bits: Vec<Bit> = vec![Bit(false); len.saturating_sub(value_bits.len())];
+    let skip = value_bits.len().saturating_sub(len);
+    field_bits.extend(value_bits.iter().skip(skip).copied());
+    target.set_bits(offset, &Bits::new(&field_bits));
+}
+
+proptest! {
+    #[test]
+    fn read_and_write_match_the_reference(
+        start in 0usize..64, len in 1usize..=40, seed: [u8; 8], v: u32, w: u8,
+    ) {
+        prop_assume!(start + len <= 64);
+        let field = Field::new(start, len);
+        prop_assert_eq!(field.read::<u32, _>(&seed), reference_read::<u32, _>(start, len, &seed));
+        prop_assert_eq!(field.read::<u64, _>(&seed), reference_read::<u64, _>(start, len, &seed));
+        let (mut a, mut b) = (seed, seed);
+        field.write(&mut a, v);
+        reference_write(start, len, &mut b, v);
+        prop_assert_eq!(a, b);
+        let (mut c, mut d) = (seed, seed);
+        field.write(&mut c, w);
+        reference_write(start, len, &mut d, w);
+        prop_assert_eq!(c, d);
     }
 }
