@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [6.1.0] - 2026-12-23 (allocated by pm-assist; additive, not breaking)
 
 ### Added
 
